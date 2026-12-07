@@ -3,6 +3,7 @@ import { renderShell, type Route } from './ui/layout';
 import { renderHome } from './ui/homeView';
 import { renderPuzzleList, renderPuzzle } from './ui/puzzleView';
 import { renderGame } from './ui/gameView';
+import { renderGo } from './ui/goView';
 
 const root = document.getElementById('app');
 if (!root) throw new Error('#app missing');
@@ -15,6 +16,7 @@ const parseRoute = (): { route: Route; param?: string } => {
     return { route: '/puzzles', param: hash.slice('/puzzles/'.length) };
   }
   if (hash === '/play') return { route: '/play' };
+  if (hash === '/go') return { route: '/go' };
   return { route: '/' };
 };
 
@@ -27,6 +29,8 @@ const router = () => {
     content = renderPuzzle(param);
   } else if (route === '/puzzles') {
     content = renderPuzzleList();
+  } else if (route === '/go') {
+    content = renderGo();
   } else {
     content = renderGame();
   }

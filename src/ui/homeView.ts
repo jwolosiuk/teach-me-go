@@ -47,6 +47,15 @@ export const renderHome = (): HTMLElement => {
   `;
   cards.appendChild(card2);
 
+  const card3 = document.createElement('a');
+  card3.className = 'home-card';
+  card3.href = '#/go';
+  card3.innerHTML = `
+    <h3>Go</h3>
+    <p>A full 9×9 game for two players on one device: pass, mark dead stones, count the score.</p>
+  `;
+  cards.appendChild(card3);
+
   wrap.appendChild(cards);
   return wrap;
 };

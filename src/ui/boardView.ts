@@ -1,17 +1,23 @@
 import type { Board } from '../engine/board';
-import type { Point } from '../engine/types';
+import type { Color, Point } from '../engine/types';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export type BoardViewOptions = {
   onClick?: (p: Point) => void;
+  /** Clicks on occupied points (e.g. marking dead groups); ignored when unset. */
+  onStoneClick?: (p: Point) => void;
   showCoordinates?: boolean;
 };
 
 export type BoardMarker =
   | { kind: 'last-move'; point: Point }
   | { kind: 'highlight'; point: Point; color: string }
-  | { kind: 'label'; point: Point; text: string };
+  | { kind: 'label'; point: Point; text: string }
+  /** Small square showing whose area a point counts for. */
+  | { kind: 'territory'; point: Point; color: Color }
+  /** Stone drawn faded: marked dead during counting. */
+  | { kind: 'dead'; point: Point };
 
 export type BoardView = {
   element: SVGSVGElement;
@@ -119,11 +125,13 @@ export const createBoardView = (opts: BoardViewOptions = {}): BoardView => {
       }
     }
 
+    const dead = new Set<number>();
+    for (const m of lastMarkers) if (m.kind === 'dead') dead.add(m.point.y * size + m.point.x);
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const c = lastBoard.cells[y * size + x];
         if (!c) continue;
-        drawStone(svg, coordToPx(x), coordToPx(y), c, 1);
+        drawStone(svg, coordToPx(x), coordToPx(y), c, dead.has(y * size + x) ? 0.35 : 1);
       }
     }
 
@@ -145,6 +153,15 @@ export const createBoardView = (opts: BoardViewOptions = {}): BoardView => {
         ring.setAttribute('stroke', m.color);
         ring.setAttribute('stroke-width', '3');
         svg.appendChild(ring);
+      } else if (m.kind === 'territory') {
+        const sq = document.createElementNS(SVG_NS, 'rect');
+        const half = 5;
+        sq.setAttribute('x', String(coordToPx(m.point.x) - half));
+        sq.setAttribute('y', String(coordToPx(m.point.y) - half));
+        sq.setAttribute('width', String(half * 2));
+        sq.setAttribute('height', String(half * 2));
+        sq.setAttribute('class', m.color === 'B' ? 'territory-black' : 'territory-white');
+        svg.appendChild(sq);
       } else if (m.kind === 'label') {
         const t = document.createElementNS(SVG_NS, 'text');
         t.setAttribute('x', String(coordToPx(m.point.x)));
@@ -173,7 +190,10 @@ export const createBoardView = (opts: BoardViewOptions = {}): BoardView => {
     if (!lastBoard || !opts.onClick) return;
     const p = pxToCoord(e.clientX, e.clientY, lastBoard.size);
     if (!p) return;
-    if (lastBoard.cells[p.y * lastBoard.size + p.x] !== null) return;
+    if (lastBoard.cells[p.y * lastBoard.size + p.x] !== null) {
+      opts.onStoneClick?.(p);
+      return;
+    }
     opts.onClick(p);
   });
 

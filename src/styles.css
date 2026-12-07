@@ -105,6 +105,9 @@ footer a:hover { color: var(--text); }
 .stone-white { fill: var(--stone-white); stroke: #555; stroke-width: 0.5; }
 
 .last-move { stroke-width: 2; fill: none; }
+.territory-black { fill: var(--stone-black); }
+.territory-white { fill: var(--stone-white); stroke: #555; stroke-width: 0.5; }
+.score-lines { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 .last-move.on-black { stroke: var(--stone-white); }
 .last-move.on-white { stroke: var(--stone-black); }
 
@@ -157,7 +160,7 @@ button:hover { opacity: 0.9; }
 .tier-section { margin-bottom: 24px; }
 .tier-section h3 { font-size: 14px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
 
-.button-row { display: flex; gap: 8px; margin-top: 12px; }
+.button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
 .home-cards {
   display: grid;

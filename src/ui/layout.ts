@@ -1,4 +1,4 @@
-export type Route = '/' | '/puzzles' | '/play';
+export type Route = '/' | '/puzzles' | '/play' | '/go';
 
 const REPO_URL = 'https://github.com/jwolosiuk/teach-me-go';
 
@@ -30,6 +30,7 @@ export const renderShell = (root: HTMLElement, currentRoute: Route, content: HTM
     ['/', 'Home'],
     ['/puzzles', 'Puzzles'],
     ['/play', 'Atari Go'],
+    ['/go', 'Go'],
   ];
   for (const [route, label] of links) {
     const a = document.createElement('a');
