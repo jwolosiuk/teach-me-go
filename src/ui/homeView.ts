@@ -56,6 +56,15 @@ export const renderHome = (): HTMLElement => {
   `;
   cards.appendChild(card3);
 
+  const card4 = document.createElement('a');
+  card4.className = 'home-card';
+  card4.href = '#/gomoku';
+  card4.innerHTML = `
+    <h3>Five in a row</h3>
+    <p>15×15, two players on one device. Same stones, different game: first to line up five wins.</p>
+  `;
+  cards.appendChild(card4);
+
   wrap.appendChild(cards);
   return wrap;
 };

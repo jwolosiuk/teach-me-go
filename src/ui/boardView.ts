@@ -261,6 +261,12 @@ const starPoints = (size: number): { x: number; y: number }[] => {
       { x: 3, y: 9 }, { x: 9, y: 9 },
     ];
   }
+  if (size === 15) {
+    return [
+      { x: 3, y: 3 }, { x: 11, y: 3 }, { x: 7, y: 7 },
+      { x: 3, y: 11 }, { x: 11, y: 11 },
+    ];
+  }
   if (size === 19) {
     const pts: { x: number; y: number }[] = [];
     for (const x of [3, 9, 15]) for (const y of [3, 9, 15]) pts.push({ x, y });

@@ -14,6 +14,8 @@ Runs entirely in the browser: no accounts, no backend.
   human vs human on one device (pass-and-play).
 - **Go** — a full 9×9 game for two players on one device: ko and suicide rules, passing,
   marking dead stones and area scoring with 7.5 komi.
+- **Five in a row** — 15×15 gomoku (freestyle: five or more in a line wins) for two players
+  on one device.
 - **Progress** — stored in `localStorage`; nothing leaves your browser.
 
 ## Development
