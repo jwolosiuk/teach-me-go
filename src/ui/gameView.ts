@@ -1,4 +1,4 @@
-import { createGameSession } from '../game/session';
+import { createGameSession, type Opponent } from '../game/session';
 import {
   BOT_PRESETS,
   DEFAULT_TIME_MS,
@@ -9,9 +9,11 @@ import {
 import {
   getBotPreset,
   getBotTimeMs,
+  getOpponent,
   recordGame,
   setBotPreset,
   setBotTimeMs,
+  setOpponent,
 } from '../storage/progress';
 import type { Color, Point } from '../engine/types';
 import { createBoardView, type BoardMarker } from './boardView';
@@ -33,9 +35,24 @@ export const renderGame = (): HTMLElement => {
   panel.appendChild(heading);
 
   const rules = document.createElement('p');
-  rules.textContent =
-    'First player to capture any stone wins. Pick a difficulty and play.';
   panel.appendChild(rules);
+
+  const opponentRow = document.createElement('div');
+  opponentRow.style.marginBottom = '8px';
+  const opponentLabel = document.createElement('label');
+  opponentLabel.style.fontSize = '14px';
+  opponentLabel.textContent = 'Opponent: ';
+  const opponentSelect = document.createElement('select');
+  for (const [val, label] of [['bot', 'Bot'], ['human', 'Human (same device)']] as const) {
+    const o = document.createElement('option');
+    o.value = val;
+    o.textContent = label;
+    opponentSelect.appendChild(o);
+  }
+  opponentSelect.value = getOpponent();
+  opponentRow.appendChild(opponentLabel);
+  opponentRow.appendChild(opponentSelect);
+  panel.appendChild(opponentRow);
 
   const colorRow = document.createElement('div');
   colorRow.style.marginBottom = '8px';
@@ -120,7 +137,25 @@ export const renderGame = (): HTMLElement => {
     return Math.min(TIME_MAX_MS, Math.max(TIME_MIN_MS, ms));
   };
 
-  let session = createGameSession(9, 'B', findPreset(getBotPreset()).config, readTimeMs());
+  const readOpponent = (): Opponent => (opponentSelect.value === 'human' ? 'human' : 'bot');
+
+  // Colour, bot level and time budget only mean something against the bot.
+  const syncOpponentUi = () => {
+    const vsBot = readOpponent() === 'bot';
+    for (const row of [colorRow, levelRow, timeRow]) row.style.display = vsBot ? '' : 'none';
+    rules.textContent = vsBot
+      ? 'First player to capture any stone wins. Pick a difficulty and play.'
+      : 'First player to capture any stone wins. Two players take turns on this board; Black starts.';
+  };
+  syncOpponentUi();
+
+  let session = createGameSession(
+    9,
+    'B',
+    findPreset(getBotPreset()).config,
+    readTimeMs(),
+    readOpponent(),
+  );
   let recorded = false;
   let lastHuman: Point | null = null;
   let botBusy = false;
@@ -157,7 +192,7 @@ export const renderGame = (): HTMLElement => {
     onClick: (p) => {
       if (botBusy) return;
       if (session.status.kind !== 'in-progress') return;
-      if (session.state.toPlay !== session.human) return;
+      if (session.opponent === 'bot' && session.state.toPlay !== session.human) return;
       const r = session.playHuman(p);
       if (!r.ok) return;
       lastHuman = r.humanMove;
@@ -173,6 +208,18 @@ export const renderGame = (): HTMLElement => {
 
   const updateStatus = () => {
     undoBtn.disabled = botBusy || !session.canUndo();
+    const colorName = (c: Color) => (c === 'B' ? 'Black' : 'White');
+    if (session.opponent === 'human') {
+      // Two-player games are not counted in the won/lost stats vs the bot.
+      if (session.status.kind === 'won') {
+        status.className = 'feedback good';
+        status.textContent = `${colorName(session.status.winner)} wins!`;
+      } else {
+        status.className = 'feedback info';
+        status.textContent = `${colorName(session.state.toPlay)} to play.`;
+      }
+      return;
+    }
     if (session.status.kind === 'won') {
       const won = session.status.winner === session.human;
       status.className = `feedback ${won ? 'good' : 'bad'}`;
@@ -192,7 +239,13 @@ export const renderGame = (): HTMLElement => {
   };
 
   const start = (color: Color, presetId: string) => {
-    session = createGameSession(9, color, findPreset(presetId).config, readTimeMs());
+    session = createGameSession(
+      9,
+      color,
+      findPreset(presetId).config,
+      readTimeMs(),
+      readOpponent(),
+    );
     recorded = false;
     lastHuman = null;
     botBusy = false;
@@ -200,7 +253,7 @@ export const renderGame = (): HTMLElement => {
     updateStatus();
     if (session.isBotTurn()) triggerBotMove();
   };
-  start('B', getBotPreset());
+  start(colorSelect.value as Color, getBotPreset());
 
   undoBtn.addEventListener('click', () => {
     if (botBusy) return;
@@ -217,6 +270,11 @@ export const renderGame = (): HTMLElement => {
     start(colorSelect.value as Color, levelSelect.value);
   });
 
+  opponentSelect.addEventListener('change', () => {
+    setOpponent(readOpponent());
+    syncOpponentUi();
+    start(colorSelect.value as Color, levelSelect.value);
+  });
   colorSelect.addEventListener('change', () => {
     start(colorSelect.value as Color, levelSelect.value);
   });

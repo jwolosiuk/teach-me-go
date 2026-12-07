@@ -3,6 +3,7 @@ const GAMES_WON_KEY = 'tmg.games_won';
 const GAMES_LOST_KEY = 'tmg.games_lost';
 const BOT_PRESET_KEY = 'tmg.bot_preset';
 const BOT_TIME_KEY = 'tmg.bot_time_ms';
+const OPPONENT_KEY = 'tmg.opponent';
 
 const safeRead = (key: string): string | null => {
   try {
@@ -64,3 +65,7 @@ export const getBotTimeMs = (defaultMs: number): number => {
   return Number.isFinite(n) && n > 0 ? n : defaultMs;
 };
 export const setBotTimeMs = (ms: number): void => safeWrite(BOT_TIME_KEY, String(ms));
+
+export const getOpponent = (): 'bot' | 'human' =>
+  safeRead(OPPONENT_KEY) === 'human' ? 'human' : 'bot';
+export const setOpponent = (o: 'bot' | 'human'): void => safeWrite(OPPONENT_KEY, o);

@@ -11,7 +11,7 @@ export const renderHome = (): HTMLElement => {
       Module 1 focuses on the most fundamental Go skill: capturing stones.
       Solve hand-authored puzzles that scale from one-move captures up to
       ladders and double-atari forks, then test what you've learned by playing
-      a full Atari Go game (first capture wins) against the bot.
+      a full Atari Go game (first capture wins) against the bot or a friend.
     </p>
   `;
   wrap.appendChild(intro);
@@ -43,7 +43,7 @@ export const renderHome = (): HTMLElement => {
   card2.href = '#/play';
   card2.innerHTML = `
     <h3>Atari Go</h3>
-    <p>9×9 game vs. a beginner-level bot. First capture wins. Apply your puzzle skills.</p>
+    <p>9×9 game vs. the bot or a friend on the same device. First capture wins. Apply your puzzle skills.</p>
   `;
   cards.appendChild(card2);
 

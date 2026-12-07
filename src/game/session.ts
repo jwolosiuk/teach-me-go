@@ -13,6 +13,10 @@ export type HumanResult =
 
 export type BotResult = { move: Point; captured: boolean } | null;
 
+/** Who plays the side the human is not playing: the bot, or a second person
+ *  at the same device (pass-and-play, both colours are played by clicks). */
+export type Opponent = 'bot' | 'human';
+
 type Snapshot = { state: GameState; lastMove: Point | null; status: GameStatus };
 
 export type GameSession = {
@@ -20,6 +24,7 @@ export type GameSession = {
   status: GameStatus;
   human: Color;
   bot: Color;
+  opponent: Opponent;
   lastMove: Point | null;
   isBotTurn: () => boolean;
   canUndo: () => boolean;
@@ -34,6 +39,7 @@ export const createGameSession = (
   human: Color,
   botConfig: BotConfig = { level: 0 },
   botTimeMs?: number,
+  opponent: Opponent = 'bot',
 ): GameSession => {
   let state: GameState;
   let status: GameStatus;
@@ -58,11 +64,12 @@ export const createGameSession = (
     },
     human,
     bot: human === 'B' ? 'W' : 'B',
+    opponent,
     get lastMove() {
       return lastMove;
     },
     isBotTurn() {
-      return status.kind === 'in-progress' && state.toPlay !== human;
+      return opponent === 'bot' && status.kind === 'in-progress' && state.toPlay !== human;
     },
     canUndo() {
       return history.length > 0;
@@ -72,17 +79,21 @@ export const createGameSession = (
     },
     playHuman(p) {
       if (status.kind !== 'in-progress') return { ok: false };
-      if (state.toPlay !== human) return { ok: false };
+      // Against the bot only the human's colour is clickable; in a two-player
+      // game every click plays whichever colour is to move.
+      const mover = state.toPlay;
+      if (opponent === 'bot' && mover !== human) return { ok: false };
       const r = applyMove(state, p);
       if (!r) return { ok: false };
       history.push(snapshot());
       state = r.state;
       lastMove = p;
       const captured = r.captured.length > 0;
-      if (captured) status = { kind: 'won', winner: human, capturedAt: p };
+      if (captured) status = { kind: 'won', winner: mover, capturedAt: p };
       return { ok: true, humanMove: p, captured };
     },
     playBotMove() {
+      if (opponent !== 'bot') return null;
       if (status.kind !== 'in-progress') return null;
       if (state.toPlay === human) return null;
       const r = playBot(state, botConfig, botTimeMs);
@@ -99,6 +110,14 @@ export const createGameSession = (
     },
     undo() {
       if (history.length === 0) return false;
+      if (opponent === 'human') {
+        // Two players: take back exactly the last move, whoever made it.
+        const prev = history.pop()!;
+        state = prev.state;
+        lastMove = prev.lastMove;
+        status = prev.status;
+        return true;
+      }
       // Pop one or more plies until we're back at the human's turn.
       while (history.length > 0) {
         const prev = history.pop()!;

@@ -10,7 +10,8 @@ Runs entirely in the browser: no accounts, no backend.
 - **Puzzles** — 48 hand-checked positions that introduce capturing, liberties, eyes,
   life and death, ko and basic shape, each with immediate feedback.
 - **Bot** — a Monte Carlo Tree Search opponent (`src/`), playable on small boards;
-  strength is tuned for learners, not for winning.
+  strength is tuned for learners, not for winning. Atari Go can also be played
+  human vs human on one device (pass-and-play).
 - **Progress** — stored in `localStorage`; nothing leaves your browser.
 
 ## Development
