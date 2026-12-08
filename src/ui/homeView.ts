@@ -52,7 +52,7 @@ export const renderHome = (): HTMLElement => {
   card3.href = '#/go';
   card3.innerHTML = `
     <h3>Go</h3>
-    <p>A full 9×9 game for two players on one device: pass, mark dead stones, count the score.</p>
+    <p>A full 9×9 game against a friend on one device or the bot: pass, mark dead stones, count the score.</p>
   `;
   cards.appendChild(card3);
 

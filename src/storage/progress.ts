@@ -69,3 +69,7 @@ export const setBotTimeMs = (ms: number): void => safeWrite(BOT_TIME_KEY, String
 export const getOpponent = (): 'bot' | 'human' =>
   safeRead(OPPONENT_KEY) === 'human' ? 'human' : 'bot';
 export const setOpponent = (o: 'bot' | 'human'): void => safeWrite(OPPONENT_KEY, o);
+
+/** Small per-device settings (e.g. opponent choice on a game tab). */
+export const getPref = (key: string): string | null => safeRead(`tmg.${key}`);
+export const setPref = (key: string, value: string): void => safeWrite(`tmg.${key}`, value);

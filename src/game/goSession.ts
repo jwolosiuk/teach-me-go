@@ -38,6 +38,8 @@ export type GoSession = {
   play: (p: Point) => GoPlayResult;
   pass: () => boolean;
   toggleDead: (p: Point) => boolean;
+  /** Replace the dead marks during counting (e.g. with the bot's estimate). */
+  setDead: (indices: Iterable<number>) => boolean;
   score: () => AreaScore;
   finish: () => boolean;
   resume: () => boolean;
@@ -120,6 +122,11 @@ export const createGoSession = (size = 9, komi = DEFAULT_KOMI): GoSession => {
         else next.delete(i);
       }
       dead = next;
+      return true;
+    },
+    setDead(indices) {
+      if (status.kind !== 'counting') return false;
+      dead = new Set(indices);
       return true;
     },
     score() {

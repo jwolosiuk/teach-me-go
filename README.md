@@ -12,8 +12,9 @@ Runs entirely in the browser: no accounts, no backend.
 - **Bot** — a Monte Carlo Tree Search opponent (`src/`), playable on small boards;
   strength is tuned for learners, not for winning. Atari Go can also be played
   human vs human on one device (pass-and-play).
-- **Go** — a full 9×9 game for two players on one device: ko and suicide rules, passing,
-  marking dead stones and area scoring with 7.5 komi.
+- **Go** — a full 9×9 game: ko and suicide rules, passing, marking dead stones and area
+  scoring with 7.5 komi. Two players on one device, or against a Monte Carlo (UCT + RAVE)
+  bot with three levels that also proposes which stones are dead when counting.
 - **Five in a row** — 15×15 gomoku (freestyle: five or more in a line wins) for two players
   on one device.
 - **Progress** — stored in `localStorage`; nothing leaves your browser.
