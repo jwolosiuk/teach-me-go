@@ -16,7 +16,8 @@ Runs entirely in the browser: no accounts, no backend.
   scoring with 7.5 komi. Two players on one device, or against a Monte Carlo (UCT + RAVE)
   bot with three levels that also proposes which stones are dead when counting.
 - **Five in a row** — 15×15 gomoku (freestyle: five or more in a line wins) for two players
-  on one device.
+  on one device, or against a threat-based bot with three levels (Hard adds a short
+  look-ahead and a search for forced wins by fours).
 - **Progress** — stored in `localStorage`; nothing leaves your browser.
 
 ## Development

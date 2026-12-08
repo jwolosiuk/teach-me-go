@@ -61,7 +61,7 @@ export const renderHome = (): HTMLElement => {
   card4.href = '#/gomoku';
   card4.innerHTML = `
     <h3>Five in a row</h3>
-    <p>15×15, two players on one device. Same stones, different game: first to line up five wins.</p>
+    <p>15×15 against a friend on one device or the bot. Same stones, different game: first to line up five wins.</p>
   `;
   cards.appendChild(card4);
 
